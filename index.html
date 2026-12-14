@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Volleyball rotation trainer</title>
+<meta name="description" content="Learn 5-1, 6-2 and 4-2 volleyball rotations with drills, games and a team leaderboard. Coach mode keeps score, subs and notes during a match.">
+<meta name="theme-color" content="#1554c6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rotations">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,10 +40,18 @@ header p{margin:6px 0 0;color:#dce7ff;max-width:62ch}
 #sysSel option{color:#0f1f3a;background:#fff;font-size:18px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #snd{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:999px;min-height:44px;padding:6px 16px;font-weight:600;cursor:pointer}
-nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none}
 nav a{color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:12px 18px;border-radius:12px 12px 0 0;white-space:nowrap}
 nav a:hover{background:rgba(255,255,255,.12)}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a.coach{margin-left:auto;border:2px solid rgba(255,255,255,.5);border-bottom:0;padding:10px 16px}
+.inst{max-width:1240px;margin:12px auto 0;padding:0 max(16px,4vw);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.inst>span{flex:1 1 220px;font-weight:600}
+.inst[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);max-width:min(92vw,480px);background:#0f1f3a;color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <header>
  <div class="hin">
@@ -49,19 +65,25 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
   <nav aria-label="Sections">
    <a href="#learn" data-tab="learn">Learn</a>
    <a href="#defense" data-tab="defense">Defense</a>
-   <a href="#drills" data-tab="drills">Drills</a>
+   <a href="#drills" data-tab="drills">Games</a>
    <a href="#match" data-tab="match">Play a set</a>
-   <a href="#team" data-tab="team">Team names</a>
+   <a href="#board" data-tab="board">Leaderboard</a>
+   <a href="#team" data-tab="team">Team</a>
+   <a href="coach.html" class="coach">Coach<span class="cm"> mode</span></a>
   </nav>
  </div>
 </header>
+<div class="inst" id="inst" hidden><span id="instt">Install the trainer on your phone. It works offline too.</span><button class="btn pri" id="instgo" type="button">Install</button><button class="btn" id="instno" type="button">Not now</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <style>
 main{max-width:1240px;margin:auto;padding:18px max(16px,4vw) 40px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:20px 28px;align-items:start}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:861px){.bcol{position:sticky;top:12px}}
+body.nocourt .bcol{display:none}
+body.nocourt main{grid-template-columns:minmax(0,820px);justify-content:center}
 @media(max-width:860px) and (min-height:740px){.bcol{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:8px;margin-top:-8px}#tip{margin:4px 6px 4px}}
-@media(max-width:600px){header{padding-top:12px}header h1{font-size:30px}header p{display:none}.htop{flex-wrap:nowrap}#snd{padding:6px 12px;font-size:15px}nav{margin-top:10px}nav a{padding:10px 12px;font-size:16px}main{padding-top:12px}}
+@media(max-width:600px){header{padding-top:12px}header h1{font-size:30px}header p{display:none}.htop{flex-wrap:nowrap}#snd{padding:6px 12px;font-size:15px}nav{margin-top:10px;margin-right:calc(-1*max(16px,4vw))}nav a{padding:10px 11px;font-size:16px}nav a.coach{margin-left:6px}.cm{display:none}main{padding-top:12px}.inst{font-size:15px;margin-top:10px}.inst .btn{min-height:40px;padding:6px 12px}}
 .boardwrap{background:var(--free);border-radius:18px;padding:8px 8px 10px;box-shadow:0 12px 30px rgba(8,30,80,.22)}
 #ctx{color:#fff;font-weight:600;padding:4px 8px 8px;min-height:34px}
 #tip{color:var(--mut);font-size:14px;margin:8px 6px 0}
@@ -214,12 +236,34 @@ details li{margin:6px 0}
 .fld input{font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:center;margin-top:12px;min-height:44px;cursor:pointer}
 .chk input{width:22px;height:22px;accent-color:var(--blue)}
+.card a{color:inherit;font-weight:700}
+.drill.feat{width:100%;background:var(--blue);color:#fff;border-color:var(--blue)}
+.drill.feat small{color:#dce7ff}
+.drill.feat .tag{justify-self:start;background:var(--ball);color:#14213d;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.prof .bar{margin-top:10px}
+.prof p{margin-top:8px}
+.rw{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.pill.xp{background:var(--ball);color:#14213d}
+.lbn:empty{display:none}
+.bar.lim{margin:0 0 4px}
+.bar.lim i{background:var(--blue);transition:width .1s linear}
+.lb{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:2px solid transparent;border-radius:12px;padding:8px 12px}
+.lb li.me{border-color:var(--blue)}
+.lb .rk{display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--pan);font:700 18px "Barlow Condensed",sans-serif}
+.lb .r1{background:#ffd21f;color:#14213d}.lb .r2{background:#cfd8e6;color:#14213d}.lb .r3{background:#e0a46b;color:#14213d}
+.lb .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .nm small{display:block;color:var(--mut);font-weight:500;font-size:13px}
+.lb .sc{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.no{color:var(--bad)}
 </style>
  <section id="panel" aria-live="polite">
   <div class="card"><h2>Learn the rotations</h2><p class="mut">Loading the court.</p></div>
  </section>
 </main>
 
+<script src="config.js"></script>
+<script src="shared.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -316,9 +360,69 @@ const NR=id=>fmt(names[id],id);
 const N=id=>LR&&id===(LOV!==undefined?LOV:libIn(LR,LSV))?fmt(names.L,'L'):NR(id);
 const NSv=(id,r)=>{const a=LR,b=LSV;ctxL(r,true);const s=N(id);LR=a;LSV=b;return s};
 
+/* player profile, XP and the team leaderboard */
+let me=store.get('v3-me',{});if(!me||typeof me!=='object')me={};
+let prog=store.get('v3-prog',null);if(!prog||typeof prog.xp!=='number'||!Array.isArray(prog.days))prog={xp:0,days:[]};
+let dailyLog=store.get('v3-daily',{})||{};
+let queue=store.get('v3-queue',[]);if(!Array.isArray(queue))queue=[];
+const CFG=window.RT_CONFIG||{};
+const LBON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const dayStr=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const cleanTeam=s=>String(s||'').toUpperCase().replace(/\s+/g,'-').replace(/[^A-Z0-9-]/g,'').slice(0,24);
+const cleanName=s=>String(s||'').replace(/[<>"]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+const level=xp=>Math.floor(Math.sqrt(xp/25))+1;
+const lvlStart=n=>25*(n-1)*(n-1);
+const clock=t=>{const s=Math.max(0,t)/10,m=Math.floor(s/60);return `${m}:${(s-m*60).toFixed(1).padStart(4,'0')}`};
+function streak(){const set=new Set(prog.days),d=new Date();let n=0;if(!set.has(dayStr(d)))d.setDate(d.getDate()-1);while(set.has(dayStr(d))){n++;d.setDate(d.getDate()-1)}return n}
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d}
+const GM={daily:{t:'Daily challenge',u:'points'},quick:{t:'Quick fire',u:'points'},survival:{t:'Survival',u:'in a row'},race:{t:'Rotation race',u:'time',low:true},ref:{t:"Ref's whistle",u:'of 10'},switch:{t:'Make the switch',u:'points'},read:{t:'Read the attack',u:'points'}};
+const fmtScore=(g,v)=>g==='race'?clock(v):`${v} ${GM[g].u}`;
+function hdr(){const h={apikey:CFG.supabaseKey,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.supabaseKey))h.Authorization='Bearer '+CFG.supabaseKey;return h}
+const apiBase=()=>String(CFG.supabaseUrl).replace(/\/+$/,'')+'/rest/v1/';
+async function rpc(fn,body){const r=await fetch(apiBase()+'rpc/'+fn,{method:'POST',headers:hdr(),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+let chain=Promise.resolve(),lastErr=0;
+async function doFlush(){
+ while(LBON&&queue.length){
+  const row=queue[0];let r;
+  try{r=await fetch(apiBase()+'scores',{method:'POST',headers:{...hdr(),Prefer:'return=minimal'},body:JSON.stringify({team:row.team,player:row.player,game:row.game,sys:row.sys,score:row.score,xp:row.xp,day:row.day})})}catch(e){lastErr=0;return}
+  if(r.ok||r.status===409||r.status===400||r.status===422){row._st=r.status;queue.shift();store.set('v3-queue',queue);continue}
+  lastErr=r.status;return;
+ }
+}
+function flush(){chain=chain.then(doFlush,doFlush);return chain}
+function record(game,score,xp,extra={}){
+ xp=Math.max(0,Math.min(200,Math.round(xp)));
+ const lv0=level(prog.xp);prog.xp+=xp;
+ const d=dayStr();if(!prog.days.includes(d)){prog.days.push(d);prog.days=prog.days.slice(-120)}
+ store.set('v3-prog',prog);
+ if(level(prog.xp)>lv0)setTimeout(()=>toastMsg(`Level up! You reached level ${level(prog.xp)}.`),400);
+ const res={xp,status:!LBON?'off':!(me.name&&me.team)?'nojoin':extra.post===false?'practice':'pending',p:null};
+ if(res.status==='pending'){
+  const row={team:me.team,player:me.name,game,sys:SYSK,score:Math.max(0,Math.round(score)),xp,day:extra.day||null};
+  queue.push(row);if(queue.length>200)queue=queue.slice(-200);store.set('v3-queue',queue);
+  res.p=flush().then(()=>row._st>=200&&row._st<300?'ok':row._st===409?'dup':queue.includes(row)?'queued':'err');
+ }
+ return res;
+}
+function lbMsg(s){
+ if(s==='off'||s==='practice')return '';
+ if(s==='nojoin')return '<a href="#board">Join the team leaderboard</a> to post your scores.';
+ if(s==='pending')return 'Posting to the team leaderboard.';
+ if(s==='ok')return `Posted to the ${esc(me.team)} leaderboard. <a href="#board">See where you rank</a>.`;
+ if(s==='dup')return 'Your ranked score for today was already on the leaderboard.';
+ if(s==='queued')return lastErr===401||lastErr===403?'The leaderboard turned this score away. Ask your coach to check the setup.':'Saved on this phone. It posts to the leaderboard when you are back online.';
+ return 'This score could not be posted.';
+}
+function rewardHTML(res){return `<div class="rw"><span class="pill xp">+${res.xp} XP</span><span class="mut">Level ${level(prog.xp)} · ${prog.xp} XP · ${streak()}-day streak</span></div><p class="mut lbn">${lbMsg(res.status)}</p>`}
+function watchPost(res){if(!res.p)return;const s=SC;res.p.then(st=>{if(s!==SC)return;const el=P.querySelector('.lbn');if(el)el.innerHTML=lbMsg(st)})}
+function toastMsg(m){const t=$('#toast');if(!t||!m)return;t.textContent=m;t.classList.add('on');clearTimeout(toastMsg.h);toastMsg.h=setTimeout(()=>t.classList.remove('on'),3400)}
+/* same questions for the whole team each day */
+function seeded(a){a>>>=0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+
 /* screens, timers */
 let SC=0,IV=[];
-function newScreen(){SC++;IV.forEach(clearInterval);IV=[];B.onTap=null;B.onPlace=null;B.onSwap=null;setAtk(null)}
+function newScreen(){SC++;IV.forEach(clearInterval);IV=[];B.onTap=null;B.onPlace=null;B.onSwap=null;setAtk(null);$('#panel').onclick=null;document.body.classList.remove('nocourt')}
 function later(fn,ms){const s=SC;setTimeout(()=>{if(s===SC)fn()},ms)}
 function every(fn,ms){const id=setInterval(fn,ms);IV.push(id);return id}
 
@@ -805,44 +909,49 @@ function genRef(){
 function cQuestion(host,q,o,done){
  setMode('view','Read the court: zone numbers are on each player.');B.onTap=null;
  showZones(q.r,q.nolib?{lib:null}:{serve:!!q.sv});
- host.innerHTML=`<p class="q">${q.text}</p><div class="opts">${q.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.t}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
- let res=null;
+ host.innerHTML=`${o.limit?'<div class="bar lim"><i></i></div>':''}<p class="q">${q.text}</p><div class="opts">${q.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.t}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ let res=null,iv=null,left=o.limit||0;
+ const fin=b=>{
+  res=b?q.opts[+b.dataset.i].ok:false;if(iv)clearInterval(iv);
+  host.querySelectorAll('.opt').forEach((btn,i)=>{btn.disabled=true;if(q.opts[i].ok)btn.classList.add('ok');else if(btn===b)btn.classList.add('no')});
+  tone(res?'good':'bad');
+  if(o.onAnswer)o.onAnswer(res);
+  const fb=host.querySelector('.fb');
+  fb.innerHTML=`<div class="${res?'ok':'no'}"><b>${res?rnd(['Right!','Yes!','Nice.','Correct.']):b?'Not quite.':'Time!'}</b> ${q.why}</div>`;
+  const lbl=typeof o.next==='function'?o.next(res):o.next;
+  if(res&&o.auto)later(()=>done(true),1900);
+  else if(lbl){fb.insertAdjacentHTML('beforeend',`<div class="row"><button class="btn pri nx">${lbl}</button></div>`);fb.querySelector('.nx').focus({preventScroll:true})}
+  else done(res,q.why);
+ };
+ if(o.limit){const bar=host.querySelector('.lim i');iv=every(()=>{if(res!==null)return;left-=.1;bar.style.width=Math.max(0,left/o.limit*100)+'%';if(left<=0)fin(null)},100)}
  host.onclick=e=>{
   const b=e.target.closest('.opt');
-  if(b&&res===null){
-   res=q.opts[+b.dataset.i].ok;
-   host.querySelectorAll('.opt').forEach((btn,i)=>{btn.disabled=true;if(q.opts[i].ok)btn.classList.add('ok');else if(btn===b)btn.classList.add('no')});
-   tone(res?'good':'bad');
-   if(o.onAnswer)o.onAnswer(res);
-   const fb=host.querySelector('.fb');
-   fb.innerHTML=`<div class="${res?'ok':'no'}"><b>${res?rnd(['Right!','Yes!','Nice.','Correct.']):'Not quite.'}</b> ${q.why}</div>`;
-   if(res&&o.auto)later(()=>done(true),1900);
-   else if(o.next){fb.insertAdjacentHTML('beforeend',`<div class="row"><button class="btn pri nx">${o.next}</button></div>`);fb.querySelector('.nx').focus({preventScroll:true})}
-   else done(res,q.why);
-   return;
-  }
-  if(e.target.closest('.nx'))done(res,q.why);
+  if(b&&res===null){fin(b);return}
+  const nx=e.target.closest('.nx');
+  if(nx&&res!==null&&host.contains(nx))done(res,q.why);
  };
 }
 
 /* challenge: ref */
 function cRef(host,cur,o,done){
- const r=cur.r,sel=[];let fin=false;ctxL(r);
+ const r=cur.r,sel=[];let fin=false,iv=null,left=o.limit||0;ctxL(r);
+ host.onclick=null;
  setMode('tap');setSpots([]);setLines([]);
  const lib=libIn(r,false);
  const list=(m={})=>{const mm={};LINEUP.forEach(id=>{mm[id]=(m[id]||'')+(sel.includes(id)&&!fin?' sel':'')});return toks(r,id=>cur.pos[zoneOf(id,r)],lib,mm)};
  setTokens(list());
  setCtx(`Rotation ${r} · they are about to serve`);
- host.innerHTML=`<p class="q">The server is about to hit. Is this lineup legal? Tap the two players who overlap, or let play go on.</p><div class="row"><button class="btn pri" id="rw" disabled>Overlap!</button><button class="btn" id="rk">Legal, play on</button></div><div class="fb" aria-live="polite"></div>`;
+ host.innerHTML=`${o.limit?'<div class="bar lim"><i></i></div>':''}<p class="q">The server is about to hit. Is this lineup legal? Tap the two players who overlap, or let play go on.</p><div class="row"><button class="btn pri" id="rw" disabled>Overlap!</button><button class="btn" id="rk">Legal, play on</button></div><div class="fb" aria-live="polite"></div>`;
  const fb=host.querySelector('.fb'),rw=host.querySelector('#rw');
  B.onTap=d=>{if(fin||(d!=='L'&&d===lib))return;const id=real(d,lib);if(!id)return;const i=sel.indexOf(id);if(i>=0)sel.splice(i,1);else{sel.push(id);if(sel.length>2)sel.shift()}setTokens(list());rw.disabled=sel.length!==2};
  const answer=call=>{
-  if(fin)return;fin=true;ctxL(r);setMode('view','Tap a player to see their zone and role.');
+  if(fin)return;fin=true;if(iv)clearInterval(iv);ctxL(r);setMode('view','Tap a player to see their zone and role.');
   const zs=sel.map(id=>zoneOf(id,r)).sort(),c=legalCheck(cur.pos);
   const same=p=>{const s=[p[0],p[1]].sort();return s[0]===zs[0]&&s[1]===zs[1]};
   const selNote=()=>{if(zs.length!==2)return '';const A=N(atZone(zs[0],r)),Bn=N(atZone(zs[1],r)),cmp=PAIRS.some(same);return `${A} (zone ${zs[0]}) and ${Bn} (zone ${zs[1]}) ${cmp?'are compared, and they are in order.':'are never compared, so the rule does not care where they stand.'}`};
   let ok=false,txt;
-  if(cur.bad){
+  if(call==='time')txt=cur.bad?`<b>Time!</b> The overlap is here: ${pairText(r,cur.bad)}`:`<b>Time!</b> This one was legal. ${cur.trap?trapText(r,cur.trap):'Every pair the rule compares is in order.'}`;
+  else if(cur.bad){
    const pt=pairText(r,cur.bad);
    if(call==='overlap'&&same([cur.bad.a,cur.bad.b])){ok=true;txt=`<b>Good call.</b> ${pt}`}
    else if(call==='legal')txt=`<b>Missed it.</b> ${pt}`;
@@ -857,10 +966,11 @@ function cRef(host,cur,o,done){
   tone(ok?'good':cur.bad?'whistle':'bad');
   fb.innerHTML=`<div class="${ok?'ok':'no'}">${txt}<p class="mut">Lines show every pair the rule compares. Red means overlap.</p></div>`;
   if(o.onAnswer)o.onAnswer(ok);
-  const lbl=typeof o.next==='function'?o.next():o.next;
+  const lbl=typeof o.next==='function'?o.next(ok):o.next;
   if(lbl){fb.insertAdjacentHTML('beforeend',`<div class="row"><button class="btn pri nx">${lbl}</button></div>`);fb.querySelector('.nx').onclick=()=>done(ok,txt)}
   else done(ok,txt);
  };
+ if(o.limit){const bar=host.querySelector('.lim i');iv=every(()=>{if(fin)return;left-=.1;bar.style.width=Math.max(0,left/o.limit*100)+'%';if(left<=0)answer('time')},100)}
  rw.onclick=()=>answer('overlap');
  host.querySelector('#rk').onclick=()=>answer('legal');
 }
@@ -871,6 +981,7 @@ function cBuild(host,r,o,done){
  let lib=LIB&&o.lib?o.lib:null;
  const spots=[1,2,3,4,5,6].map(z=>({k:'z'+z,x:sr[z][0],y:sr[z][1]}));
  const place={};let hint=false,used=false,miss=0,fin=false;
+ const addMiss=()=>{miss++;if(o.onMiss)o.onMiss(miss)};
  const D=id=>id===lib?fmt(names.L,'L'):NR(id);
  const posOf=id=>place[id]?sr[+place[id].slice(1)]:ZPOS[zoneOf(id,r)];
  const zpos=()=>{const p={};LINEUP.forEach(id=>{p[zoneOf(id,r)]=posOf(id)});return p};
@@ -889,7 +1000,7 @@ function cBuild(host,r,o,done){
  function showAnswer(){later(()=>{lib=LIB?bm:null;LINEUP.forEach(id=>{place[id]='z'+zoneOf(id,r)});const m={};LINEUP.forEach(id=>{m[id]='good'});draw(m,[])},1400)}
  function apply(res){
   if(res.fault){
-   miss++;tone('whistle');const why=`<b>Whistle!</b> ${res.msg}`;
+   addMiss();tone('whistle');const why=`<b>Whistle!</b> ${res.msg}`;
    if(o.oneShot){fin=true;setMode('view');note(`${why}<p class="mut">The court now shows a legal setup.</p>`,'no');showAnswer();done({ok:false,why,lib:LIB?bm:null});return}
    note(`${why} That costs a star.`,'no');return;
   }
@@ -922,7 +1033,7 @@ function cBuild(host,r,o,done){
   if(LIB&&lib!==bm){note(`<b>Not yet.</b> ${lib?`L is in for ${NR(lib)}, who is in the front row now, so ${NR(lib)} has to come back in. Then swap`:'Swap'} L in for the middle in the back row before the serve: ${NR(bm)} in zone ${zoneOf(bm,r)}.`,'no');return}
   const c=legalCheck(zpos()),bad=c.filter(x=>!x.ok);
   if(bad.length){
-   miss++;tone('whistle');
+   addMiss();tone('whistle');
    const m={};bad.forEach(x=>{m[atZone(x.a,r)]='bad';m[atZone(x.b,r)]='bad'});draw(m,lines(c));
    const why=`<b>Whistle! Overlap.</b> ${bad.map(x=>pairText(r,x)).join(' ')}`;
    if(o.oneShot){fin=true;setMode('view');note(`${why}<p class="mut">The court now shows a legal setup.</p>`,'no');showAnswer();return done({ok:false,why,lib:LIB?bm:null})}
@@ -930,7 +1041,7 @@ function cBuild(host,r,o,done){
   }
   const wrong=LINEUP.filter(id=>tagOf(id,r)!==tagOf(atZone(+place[id].slice(1),r),r));
   if(wrong.length){
-   miss++;tone('bad');
+   addMiss();tone('bad');
    const m={};wrong.forEach(id=>{m[id]='bad'});draw(m);
    const why=`<b>Legal, but the pass falls apart.</b> ${wrong.map(id=>roleMsg(id,r)).join(' ')}`;
    if(o.oneShot){fin=true;setMode('view');note(`${why}<p class="mut">The court now shows a legal setup.</p>`,'no');showAnswer();return done({ok:false,why,lib:LIB?bm:null})}
@@ -943,7 +1054,7 @@ function cBuild(host,r,o,done){
   const why=`<b>Legal and ready.</b> ${summary(r,'sr')}`;
   note(`${why}<p class="tw mut">Tap any player to see why they stand there.</p>`,'ok');
   B.onTap=d=>{const t=fb.querySelector('.tw'),id=d!=='L'&&d===lib?null:real(d,lib);if(t&&id){t.classList.remove('mut');t.innerHTML=`<b>${N(id)}:</b> ${srWhy(id,r)}`}};
-  done({ok:true,why,stars:st,lib});
+  done({ok:true,why,stars:st,lib,miss});
  }
 }
 
@@ -1164,17 +1275,125 @@ function drawLearn(){
  $('#lsum').innerHTML=`<h3>Rotation ${r}: ${phn.toLowerCase()}</h3><p>${summary(r,ph)}</p><ul class="who"><li><span>Sets</span>${N(setter(r))}</li><li><span>Front row</span>${N(atZone(4,r))}, ${N(atZone(3,r))}, ${N(atZone(2,r))}</li><li><span>Passers</span>${N(s.OHf)}, ${N(s.OHb)}, ${N(s.MBb)}</li><li><span>Serves</span>${NSv(atZone(1,r),r)}</li></ul>${ph==='zones'||ph==='sr'?'':'<p class="mut">Dotted lines show where each player came from.</p>'}`;
 }
 
-/* DRILLS */
+/* GAMES */
 const DR=[
+ {k:'survival',t:'Survival',d:'Questions and ref calls until your first miss. The clock gets shorter as your streak grows.',b:()=>BB().surv?`Best: ${BB().surv} in a row`:'No score yet'},
+ {k:'race',t:'Rotation race',d:'Build serve receive for all six rotations against the clock. Every whistle adds 5 seconds.',b:()=>BB().race?`Best: ${clock(BB().race)}`:'No time yet'},
  {k:'quick',t:'Quick fire',d:'60 seconds of rotation questions. Keep a streak going for bonus points.',b:()=>BB().quick?`Best: ${BB().quick} points`:'No score yet'},
  {k:'ref',t:"Ref's whistle",d:'Ten serve receive lineups. Call the overlap, or let play go on.',b:()=>BB().ref!=null?`Best: ${BB().ref} of 10`:'No score yet'},
  {k:'build',t:'Build the receive',d:'Move all six players into serve receive for each rotation. Up to three stars each.',b:()=>`${[1,2,3,4,5,6].reduce((a,r)=>a+(BB().build[r]||0),0)} of 18 stars`},
  {k:'switch',t:'Make the switch',d:'The ball is in play. Get everyone to their real spot before the clock runs out.',b:()=>BB().sw?`Best: ${BB().sw} points`:'No score yet'},
  {k:'read',t:'Read the attack',d:'Free ball, down ball or an attack from anywhere. Get all six to their defensive spots before the clock runs out.',b:()=>BB().rd?`Best: ${BB().rd} points`:'No score yet'}];
+function profileHTML(){
+ const lv=level(prog.xp),a=lvlStart(lv),b=lvlStart(lv+1),pc=Math.round((prog.xp-a)/(b-a)*100),st=streak();
+ const who=me.name&&me.team?`Playing as ${esc(me.name)} on team ${esc(me.team)}.`:LBON?'<a href="#board">Join your team leaderboard</a> so your scores count.':'';
+ return `<div class="card prof"><div class="hud"><h2>Level ${lv}</h2><span class="pill">${prog.xp} XP</span><span class="pill">${st?`${st}-day streak`:'Play today to start a streak'}</span></div><div class="bar"><i style="width:${pc}%"></i></div><p class="mut">${b-prog.xp} XP to level ${lv+1}. ${who}</p></div>`;
+}
+const dKey=()=>`${dayStr()}|${SYSK}`;
 function drills(){
- newScreen();setMode('view','Pick a drill to start.');showZones(1,{ctx:'Drills'});
- P.innerHTML=`<div class="card"><h2>Drills</h2><p class="mut">Short games, one skill each. Every answer comes with the reason.</p></div><div class="drills">${DR.map(d=>`<button class="drill" type="button" data-k="${d.k}"><h3>${d.t}</h3><span>${d.d}</span><small>${d.b()}</small></button>`).join('')}</div>`;
- P.querySelector('.drills').onclick=e=>{const b=e.target.closest('.drill');if(b)({quick,ref,build:()=>build(),switch:sw,read:rd})[b.dataset.k]()};
+ newScreen();document.body.classList.add('nocourt');setMode('view','Pick a game to start.');showZones(1,{ctx:'Games'});
+ const dl=dailyLog[dKey()];
+ const dTxt=dl&&dl.score!=null?`Done today: ${dl.score} points. Play again for practice.`:dl?'You started today. Play again for practice.':'Your ranked try for today is ready.';
+ P.innerHTML=`${profileHTML()}<button class="drill feat" type="button" data-k="daily"><span class="tag">New every day</span><h3>Daily challenge</h3><span>Ten questions and ref calls, the same for everyone on your team today. Fast right answers earn bonus points, and your first try counts for the leaderboard.</span><small>${dTxt}</small></button><div class="drills">${DR.map(d=>`<button class="drill" type="button" data-k="${d.k}"><h3>${d.t}</h3><span>${d.d}</span><small>${d.b()}</small></button>`).join('')}</div>`;
+ P.onclick=e=>{const b=e.target.closest('.drill');if(b){P.onclick=null;({daily,survival,race,quick,ref,build:()=>build(),switch:sw,read:rd})[b.dataset.k]()}};
+}
+function dailyItems(){
+ const R=Math.random;Math.random=seeded(hash32(`${dayStr()}|${SYSK}|${LIB?1:0}|${me.team||'solo'}`));
+ const items=[],seen=new Set();
+ try{
+  for(let i=0;i<10;i++){
+   if(i===3||i===7){items.push({k:'ref',v:genRef()});continue}
+   let q,t=0;do{q=genQ(1+Math.floor(Math.random()*6))}while(seen.has(q.text)&&++t<40);
+   seen.add(q.text);items.push({k:'q',v:q});
+  }
+ }finally{Math.random=R}
+ return items;
+}
+function daily(){
+ newScreen();
+ if(location.hash==='#daily')history.replaceState(null,'','#drills');
+ const key=dKey(),prev=dailyLog[key],ranked=!prev;
+ const items=dailyItems(),S={i:0,score:0,right:0,done:false,ans:0};
+ for(const k in dailyLog)if(k.slice(0,10)<dayStr(new Date(Date.now()-8*864e5)))delete dailyLog[k];
+ P.innerHTML=`<div class="card"><div class="hud"><h2>Daily challenge</h2><span class="pill" id="dn">1 of 10</span><span class="pill" id="ds">0 points</span><button class="btn" id="dx" type="button">Quit</button></div><p class="mut">${ranked?'Ranked try: once you answer the first one, this score goes on today\'s leaderboard.':'Practice round. Your ranked score for today is already in.'} A right answer is worth 10 points, plus up to 5 for speed.</p><div id="ch"></div></div>`;
+ const host=$('#ch');
+ const finalize=()=>{
+  if(S.done)return null;S.done=true;
+  if(ranked&&S.ans){dailyLog[key]={score:S.score};store.set('v3-daily',dailyLog)}
+  if(!S.ans)return null;
+  return record('daily',S.score,ranked?S.score/3:S.score/6,{day:dayStr(),post:ranked});
+ };
+ $('#dx').onclick=()=>{finalize();drills()};
+ function step(){
+  if(S.i>=items.length)return end();
+  const it=items[S.i++];$('#dn').textContent=`${S.i} of 10`;
+  const t0=performance.now();
+  const onAnswer=ok=>{
+   if(!S.ans&&ranked){dailyLog[key]={started:true};store.set('v3-daily',dailyLog)}
+   S.ans++;
+   if(ok){const sec=(performance.now()-t0)/1000;S.score+=10+Math.max(0,5-Math.floor(sec/4));S.right++}
+   $('#ds').textContent=`${S.score} points`;
+  };
+  const next=()=>S.i<items.length?'Next':'See your score';
+  if(it.k==='q')cQuestion(host,it.v,{next,onAnswer},step);
+  else cRef(host,it.v,{next,onAnswer},step);
+ }
+ function end(){
+  host.onclick=null;setMode('view','');setLines([]);
+  const rw=finalize();
+  host.innerHTML=`<p class="big">${S.score} points</p><p>${S.right} of 10 right. ${ranked?'That is your ranked score for today.':`Your ranked score today: ${prev&&prev.score!=null?prev.score+' points':'the try you started earlier'}.`} A new challenge comes out at midnight.</p>${rw?rewardHTML(rw):''}<div class="row"><button class="btn pri" id="da" type="button">${ranked?'Play again for practice':'Play again'}</button><button class="btn" id="db" type="button">Back to games</button></div>`;
+  $('#da').onclick=daily;$('#db').onclick=drills;
+  if(rw)watchPost(rw);
+ }
+ step();
+}
+function survival(){
+ newScreen();
+ const S={n:0,last:'',over:false};
+ P.innerHTML=`<div class="card"><div class="hud"><h2>Survival</h2><span class="pill" id="vs">0 in a row</span><button class="btn" id="vx" type="button">Quit</button></div><p class="mut">One miss and it's over. You get 15 seconds a question at first, and the clock gets shorter every 5 right answers.</p><div id="ch"></div></div>`;
+ $('#vx').onclick=drills;
+ const host=$('#ch');
+ function step(){
+  const lim=Math.max(6,15-2*Math.floor(S.n/5));
+  const onAnswer=ok=>{if(ok){S.n++;$('#vs').textContent=`${S.n} in a row`}else S.over=true};
+  const next=ok=>ok?'Next':'See your score';
+  const after=()=>S.over?end():step();
+  if(S.n>1&&Math.random()<.2)cRef(host,genRef(),{limit:lim+12,next,onAnswer},after);
+  else{let q;do{q=genQ(1+Math.floor(Math.random()*6))}while(q.text===S.last);S.last=q.text;cQuestion(host,q,{limit:lim,auto:true,next,onAnswer},after)}
+ }
+ function end(){
+  host.onclick=null;setMode('view','');setLines([]);
+  const nb=S.n>(BB().surv||0);if(nb){BB().surv=S.n;saveBest()}
+  const rw=record('survival',S.n,S.n*2);
+  host.innerHTML=`<p class="big">${S.n} in a row</p><p>${nb&&S.n?'New best streak.':`Best: ${BB().surv||0} in a row`}</p>${rewardHTML(rw)}<div class="row"><button class="btn pri" id="va" type="button">Play again</button><button class="btn" id="vb" type="button">Back to games</button></div>`;
+  $('#va').onclick=survival;$('#vb').onclick=drills;watchPost(rw);
+ }
+ step();
+}
+function race(){
+ newScreen();
+ const S={r:1,acc:0,t0:0,run:false,miss:0,lib:null};
+ const now=()=>S.acc+(S.run?performance.now()-S.t0:0);
+ const tenths=()=>Math.round(now()/100)+S.miss*50;
+ P.innerHTML=`<div class="card"><div class="hud"><h2>Rotation race</h2><span class="pill" id="xr">Rotation 1 of 6</span><span class="pill" id="xt">0:00.0</span><button class="btn" id="xx" type="button">Quit</button></div><p class="mut">Build serve receive for Rotations 1 to 6 as fast as you can. The clock stops between rotations. Every whistle adds 5 seconds.</p><div id="ch"></div></div>`;
+ $('#xx').onclick=drills;
+ every(()=>{const el=$('#xt');if(el)el.textContent=clock(tenths())},100);
+ function step(){
+  $('#xr').textContent=`Rotation ${S.r} of 6`;
+  S.t0=performance.now();S.run=true;
+  cBuild($('#ch'),S.r,{noHint:true,lib:S.lib,onMiss:()=>{S.miss++;toastMsg('Whistle! Plus 5 seconds.')}},res=>{
+   S.acc+=performance.now()-S.t0;S.run=false;S.lib=res.lib;
+   if(S.r<6){S.r++;later(step,1300)}else later(end,900);
+  });
+ }
+ function end(){
+  setMode('view','');setSpots([]);setLines([]);
+  const t=tenths(),nb=!BB().race||t<BB().race;if(nb){BB().race=t;saveBest()}
+  const rw=record('race',t,S.miss?20:30);
+  $('#ch').innerHTML=`<p class="big">${clock(t)}</p><p>${S.miss?`${S.miss} whistle${S.miss>1?'s':''}, plus ${S.miss*5} seconds. `:'No whistles at all. '}${nb?'New best time.':`Best: ${clock(BB().race)}`}</p>${rewardHTML(rw)}<div class="row"><button class="btn pri" id="xa" type="button">Race again</button><button class="btn" id="xb" type="button">Back to games</button></div>`;
+  $('#xa').onclick=race;$('#xb').onclick=drills;watchPost(rw);
+ }
+ step();
 }
 function quick(){
  newScreen();
@@ -1192,8 +1411,9 @@ function quick(){
  function end(){
   host.onclick=null;setMode('view','');
   const nb=S.score>(BB().quick||0);if(nb){BB().quick=S.score;saveBest()}
-  host.innerHTML=`<p class="big">${S.score} points</p><p>${nb&&S.score?'New best score.':`Best: ${BB().quick||0} points`}</p><div class="row"><button class="btn pri" id="qa" type="button">Play again</button><button class="btn" id="qb" type="button">Back to drills</button></div>`;
-  $('#qa').onclick=quick;$('#qb').onclick=drills;
+  const rw=record('quick',S.score,S.score/10);
+  host.innerHTML=`<p class="big">${S.score} points</p><p>${nb&&S.score?'New best score.':`Best: ${BB().quick||0} points`}</p>${rewardHTML(rw)}<div class="row"><button class="btn pri" id="qa" type="button">Play again</button><button class="btn" id="qb" type="button">Back to games</button></div>`;
+  $('#qa').onclick=quick;$('#qb').onclick=drills;watchPost(rw);
  }
  next();
 }
@@ -1212,8 +1432,9 @@ function ref(){
  function end(){
   setMode('view','');
   const nb=BB().ref==null||S.score>BB().ref;if(nb){BB().ref=S.score;saveBest()}
-  host.innerHTML=`<p class="big">${S.score} of ${S.n} right</p><p>${S.lives<=0?'Out of mistakes. ':''}${nb?'New BB().':`Best: ${BB().ref} of 10`}</p><div class="row"><button class="btn pri" id="ra" type="button">Play again</button><button class="btn" id="rb" type="button">Back to drills</button></div>`;
-  $('#ra').onclick=ref;$('#rb').onclick=drills;
+  const rw=record('ref',S.score,S.score*3);
+  host.innerHTML=`<p class="big">${S.score} of ${S.n} right</p><p>${S.lives<=0?'Out of mistakes. ':''}${nb?'New best score.':`Best: ${BB().ref} of 10`}</p>${rewardHTML(rw)}<div class="row"><button class="btn pri" id="ra" type="button">Play again</button><button class="btn" id="rb" type="button">Back to games</button></div>`;
+  $('#ra').onclick=ref;$('#rb').onclick=drills;watchPost(rw);
  }
  round();
 }
@@ -1225,7 +1446,8 @@ function build(r){
  $('#blv').onclick=e=>{const b=e.target.closest('button');if(b)build(+b.dataset.r)};
  cBuild($('#ch'),r,{},res=>{
   if(res.stars>(BB().build[r]||0)){BB().build[r]=res.stars;saveBest();const sm=$(`#blv [data-r="${r}"] small`);if(sm)sm.textContent=stars(res.stars)}
-  $('#res').innerHTML=`<div class="row"><span class="stars big" aria-label="${res.stars} of 3 stars">${stars(res.stars)}</span><button class="btn pri" id="bn" type="button">${r<6?`On to Rotation ${r+1}`:'Back to Rotation 1'}</button><button class="btn" id="ba" type="button">Try again</button></div>`;
+  const rw=record('build',res.stars,res.stars*4);
+  $('#res').innerHTML=`<div class="row"><span class="stars big" aria-label="${res.stars} of 3 stars">${stars(res.stars)}</span><span class="pill xp">+${rw.xp} XP</span><button class="btn pri" id="bn" type="button">${r<6?`On to Rotation ${r+1}`:'Back to Rotation 1'}</button><button class="btn" id="ba" type="button">Try again</button></div>`;
   $('#bn').onclick=()=>build(r%6+1);$('#ba').onclick=()=>build(r);
  });
 }
@@ -1246,9 +1468,10 @@ function rd(){
  function end(){
   setMode('view','');setSpots([]);setAtk(null);
   const nb=S.score>(BB().rd||0);if(nb){BB().rd=S.score;saveBest()}
+  const rw=record('read',S.score,S.score/10);
   $('#res').innerHTML='';
-  $('#ch').innerHTML=`<p class="big">${S.score} points</p><p>${nb?'New best score.':`Best: ${BB().rd} points`}</p><div class="row"><button class="btn pri" id="wa" type="button">Play again</button><button class="btn" id="wb" type="button">Back to drills</button></div>`;
-  $('#wa').onclick=rd;$('#wb').onclick=drills;
+  $('#ch').innerHTML=`<p class="big">${S.score} points</p><p>${nb?'New best score.':`Best: ${BB().rd} points`}</p>${rewardHTML(rw)}<div class="row"><button class="btn pri" id="wa" type="button">Play again</button><button class="btn" id="wb" type="button">Back to games</button></div>`;
+  $('#wa').onclick=rd;$('#wb').onclick=drills;watchPost(rw);
  }
  round();
 }
@@ -1269,9 +1492,10 @@ function sw(){
  function end(){
   setMode('view','');setSpots([]);
   const nb=S.score>(BB().sw||0);if(nb){BB().sw=S.score;saveBest()}
+  const rw=record('switch',S.score,S.score/10);
   $('#res').innerHTML='';
-  $('#ch').innerHTML=`<p class="big">${S.score} points</p><p>${nb?'New best score.':`Best: ${BB().sw} points`}</p><div class="row"><button class="btn pri" id="wa" type="button">Play again</button><button class="btn" id="wb" type="button">Back to drills</button></div>`;
-  $('#wa').onclick=sw;$('#wb').onclick=drills;
+  $('#ch').innerHTML=`<p class="big">${S.score} points</p><p>${nb?'New best score.':`Best: ${BB().sw} points`}</p>${rewardHTML(rw)}<div class="row"><button class="btn pri" id="wa" type="button">Play again</button><button class="btn" id="wb" type="button">Back to games</button></div>`;
+  $('#wa').onclick=sw;$('#wb').onclick=drills;watchPost(rw);
  }
  round();
 }
@@ -1344,32 +1568,120 @@ function rotateStep(){
 function matchEnd(){
  newScreen();setMode('view','');setSpots([]);setLines([]);
  M.on=false;const won=M.us>M.them,rec=BB().match||{w:0,p:0};rec.p++;if(won)rec.w++;BB().match=rec;saveBest();
+ const rw=record('match',won?1:0,won?30:15);
  const rows=[['Serve receive','build'],['Defense','sw'],['Rotations','rot'],['Questions','q']].filter(([,k])=>M.st[k][1]).map(([t,k])=>{const[a,n]=M.st[k],pc=Math.round(a/n*100);return `<div class="stat"><span>${t}</span><div class="bar"><i style="width:${pc}%"></i></div><span>${a}/${n}</span></div>`}).join('');
- P.innerHTML=`<div class="card">${sbHTML()}<h2 style="margin-top:14px">${won?'You won the set':'They won the set'}, ${M.us} to ${M.them}</h2>${rows}${M.miss.length?`<details><summary>Review your ${M.miss.length} mistake${M.miss.length>1?'s':''}</summary>${M.miss.map(m=>`<div class="miss"><b>${m.t}</b><p>${m.why}</p></div>`).join('')}</details>`:'<p>No mistakes at all. A clean set.</p>'}<div class="row"><button class="btn pri" type="button" data-to="15">Play again to 15</button><button class="btn" type="button" data-to="25">Play to 25</button></div><p class="mut">Sets won on this device: ${rec.w} of ${rec.p}</p></div>`;
+ P.innerHTML=`<div class="card">${sbHTML()}<h2 style="margin-top:14px">${won?'You won the set':'They won the set'}, ${M.us} to ${M.them}</h2>${rows}${rewardHTML(rw)}${M.miss.length?`<details><summary>Review your ${M.miss.length} mistake${M.miss.length>1?'s':''}</summary>${M.miss.map(m=>`<div class="miss"><b>${m.t}</b><p>${m.why}</p></div>`).join('')}</details>`:'<p>No mistakes at all. A clean set.</p>'}<div class="row"><button class="btn pri" type="button" data-to="15">Play again to 15</button><button class="btn" type="button" data-to="25">Play to 25</button></div><p class="mut">Sets won on this device: ${rec.w} of ${rec.p}</p></div>`;
  P.querySelectorAll('[data-to]').forEach(b=>{b.onclick=()=>startMatch(+b.dataset.to)});
- setCtx(`Final: ${M.us} to ${M.them}`);
+ setCtx(`Final: ${M.us} to ${M.them}`);watchPost(rw);
+}
+
+/* LEADERBOARD */
+const LBS={b:'xp',per:'week'};
+function bestsHTML(){
+ const b=BB(),rows=[['Survival',b.surv?`${b.surv} in a row`:null],['Rotation race',b.race?clock(b.race):null],['Quick fire',b.quick?`${b.quick} points`:null],["Ref's whistle",b.ref!=null?`${b.ref} of 10`:null],['Make the switch',b.sw?`${b.sw} points`:null],['Read the attack',b.rd?`${b.rd} points`:null]].filter(x=>x[1]);
+ return `<div class="card"><h3>Your bests in the ${SYSK}</h3>${rows.length?`<ul class="who">${rows.map(([t,v])=>`<li><span>${t}</span>${v}</li>`).join('')}</ul>`:'<p class="mut">Play a game to set your first best.</p>'}</div>`;
+}
+function joinForm(){
+ newScreen();document.body.classList.add('nocourt');setMode('view','');showZones(1,{ctx:'Leaderboard'});
+ P.innerHTML=`<div class="card"><h2>Join your team leaderboard</h2><p>Pick the name your teammates will see, and type the team code from your coach.</p><form id="jf"><label class="fld"><span>Your name<small>first name, last initial</small></span><input id="jn" maxlength="16" autocomplete="off" placeholder="Mia D." value="${esc(me.name||'')}"></label><label class="fld"><span>Team code<small>from your coach</small></span><input id="jt" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TRIBECA-U13" value="${esc(me.team||'')}"></label><div class="row"><button class="btn pri" type="submit">${me.name&&me.team?'Save':'Join'}</button>${me.name&&me.team?'<button class="btn" type="button" id="jc">Cancel</button>':''}</div><p class="mut" id="jm" aria-live="polite">Only people with your team code can see this board. Please don't use your full last name.</p></form></div>${profileHTML()}`;
+ $('#jf').onsubmit=e=>{
+  e.preventDefault();const n=cleanName($('#jn').value),t=cleanTeam($('#jt').value);
+  if(!n||t.length<2){$('#jm').innerHTML='<span class="no">Type a name and a team code of at least two letters or numbers.</span>';return}
+  const moved=me.name&&me.name.toLowerCase()!==n.toLowerCase();
+  me={name:n,team:t};store.set('v3-me',me);flush();board();
+  toastMsg(moved?'Saved. Your next score uses the new name, and older scores keep the old one.':`You're on the ${t} leaderboard.`);
+ };
+ const jc=$('#jc');if(jc)jc.onclick=board;
+}
+function board(){
+ if(LBON&&!(me.name&&me.team))return joinForm();
+ newScreen();document.body.classList.add('nocourt');setMode('view','');showZones(1,{ctx:'Leaderboard'});
+ if(!LBON){
+  P.innerHTML=`<div class="card"><h2>Leaderboard</h2><p>The team leaderboard isn't switched on yet. Your coach turns it on once, and then everyone's scores show up here.</p><p class="mut">Coaches: the steps are in SETUP.md in the app's GitHub repository.</p></div>${profileHTML()}${bestsHTML()}`;
+  return;
+ }
+ P.innerHTML=`<div class="card"><div class="hud"><h2>Team ${esc(me.team)}</h2><button class="btn" id="lbme" type="button">Change name or team</button></div><p class="mut">Your name on the board: ${esc(me.name)}<br>Game boards show the ${SYSK}. Pick another system in the menu at the top.</p>
+ <div class="lbl">Board</div><div class="seg" id="lbb">${[['xp','Season XP'],...Object.keys(GM).map(k=>[k,GM[k].t])].map(([k,t])=>`<button type="button" data-b="${k}">${t}</button>`).join('')}</div>
+ <div id="lbpw"><div class="lbl">When</div><div class="seg" id="lbp"><button type="button" data-p="week">This week</button><button type="button" data-p="all">All time</button></div></div>
+ <div id="lbq"></div><div id="lbl" aria-live="polite"></div></div>${profileHTML()}${bestsHTML()}`;
+ $('#lbme').onclick=joinForm;
+ $('#lbb').onclick=e=>{const b=e.target.closest('button');if(b){LBS.b=b.dataset.b;loadBoard()}};
+ $('#lbp').onclick=e=>{const b=e.target.closest('button');if(b){LBS.per=b.dataset.p;loadBoard()}};
+ loadBoard();
+ if(queue.length)flush().then(loadBoard);
+}
+async function loadBoard(){
+ const el=$('#lbl');if(!el)return;
+ const s=SC,b=LBS.b,since=LBS.per==='week'?weekStart().toISOString():null,tok=(loadBoard.n=(loadBoard.n||0)+1);
+ document.querySelectorAll('#lbb button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));
+ document.querySelectorAll('#lbp button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===LBS.per));
+ $('#lbpw').hidden=b==='daily';
+ const q=$('#lbq');q.innerHTML=queue.length?`<p class="mut">${queue.length} score${queue.length>1?'s are':' is'} saved on this phone and will post when the connection comes back.</p>`:'';
+ if(!el.innerHTML)el.innerHTML='<p class="mut">Loading the leaderboard.</p>';
+ try{
+  const rows=b==='xp'?await rpc('board_xp',{p_team:me.team,p_since:since}):await rpc('board_best',{p_team:me.team,p_game:b,p_sys:SYSK,p_since:b==='daily'?null:since,p_day:b==='daily'?dayStr():null,p_low:!!GM[b].low});
+  if(s!==SC||tok!==loadBoard.n)return;
+  const head=b==='xp'?`XP earned ${LBS.per==='week'?'this week':'all season'}`:b==='daily'?`Today's daily challenge, ${SYSK}`:`${GM[b].t}, ${SYSK}, ${LBS.per==='week'?'this week':'all time'}`;
+  const mine=n=>String(n).toLowerCase()===me.name.toLowerCase();
+  el.innerHTML=`<p class="lbl">${head}</p>`+(rows.length?`<ol class="lb">${rows.map((r,i)=>`<li class="${mine(r.player)?'me':''}"><span class="rk r${i+1}">${i+1}</span><span class="nm">${esc(r.player)}${b==='xp'?`<small>${r.games} game${r.games==1?'':'s'}</small>`:''}</span><span class="sc">${b==='xp'?`${r.xp} XP`:fmtScore(b,r.score)}</span></li>`).join('')}</ol>`:`<p>No scores here yet. Be the first one on the board.</p>${b==='xp'?'':`<div class="row"><button class="btn pri" id="lbgo" type="button">Play ${GM[b].t}</button></div>`}`);
+  const go=$('#lbgo');if(go)go.onclick=()=>({daily,survival,race,quick,ref,switch:sw,read:rd})[b]();
+ }catch(e){
+  if(s!==SC||tok!==loadBoard.n)return;
+  el.innerHTML=`<p class="no">The leaderboard didn't load. Check your connection, then try again.</p><div class="row"><button class="btn" id="lbr" type="button">Try again</button></div>`;
+  $('#lbr').onclick=()=>{el.innerHTML='';flush().then(loadBoard)};
+ }
 }
 
 /* TEAM */
 function team(){
  newScreen();setMode('view','');showZones(1,{ctx:'Rotation 1 · starting lineup'});
- P.innerHTML=`<div class="card"><h2>Team names</h2><p class="mut">Add first names so players see themselves on the court. Names stay in this browser only.</p><form id="tf">${[...LINEUP,'L'].map(id=>`<label class="fld"><span>${id}<small>${id==='L'?'libero':RF[ROLE[id]]}</small></span><input id="n-${id}" maxlength="12" autocomplete="off" value="${esc(names[id]||'')}"></label>`).join('')}<label class="chk"><input type="checkbox" id="tlib"${LIB?' checked':''}> Bring in a libero for the back-row middle</label><div class="row"><button class="btn pri" type="submit">Save names</button><button class="btn" type="button" id="tclr">Clear all</button></div><p id="tmsg" class="mut" aria-live="polite"></p></form></div>
+ P.innerHTML=`<div class="card"><h2>Team names</h2><p class="mut">Add first names so players see themselves on the court. Names stay in this browser only.</p><form id="tf">${[...LINEUP,'L'].map(id=>`<label class="fld"><span>${id}<small>${id==='L'?'libero':RF[ROLE[id]]}</small></span><input id="n-${id}" maxlength="12" autocomplete="off" value="${esc(names[id]||'')}"></label>`).join('')}<label class="chk"><input type="checkbox" id="tlib"${LIB?' checked':''}> Bring in a libero for the back-row middle</label><div class="row"><button class="btn pri" type="submit">Save names</button>${coachNames()?'<button class="btn" type="button" id="tfill">Fill from Coach mode roster</button>':''}<button class="btn" type="button" id="tclr">Clear all</button></div><p id="tmsg" class="mut" aria-live="polite"></p></form></div>
  <div class="card"><h3>Starting lineup</h3><p>Rotation 1 in a ${SYSK}: ${LINEUP.map((id,i)=>`${id} in zone ${i+1}`).join(', ')}. Each player stands three zones away from their partner, so ${SYSK==='5-1'?'the setter and the opposite are always in different rows, and one outside and one middle are always in the back row':'one setter, one outside and one middle are always in the back row'}. With the libero on, L takes the back-row middle's spot.</p><p class="mut">Names are shared across the three systems. S and OPP are only used in the 5-1.</p></div>`;
- const save=()=>{names={};[...LINEUP,'L'].forEach(id=>{const v=$('#n-'+id).value.trim();if(v)names[id]=v});store.set('v3-names',names);showZones(1,{ctx:'Rotation 1 · starting lineup'});$('#tmsg').textContent='Saved. The names now show on the court.'};
+ const save=()=>{[...LINEUP,'L'].forEach(id=>{const v=$('#n-'+id).value.replace(/[<>]/g,'').trim();if(v)names[id]=v;else delete names[id]});store.set('v3-names',names);showZones(1,{ctx:'Rotation 1 · starting lineup'});$('#tmsg').textContent='Saved. The names now show on the court.'};
  $('#tf').onsubmit=e=>{e.preventDefault();save()};
  $('#tlib').onchange=e=>{LIB=e.target.checked;store.set('v3-lib',LIB);showZones(1,{ctx:'Rotation 1 · starting lineup'});$('#tmsg').textContent=LIB?'Libero on: L replaces the back-row middle.':'Libero off: the back-row middle stays in.'};
  $('#tclr').onclick=()=>{[...LINEUP,'L'].forEach(id=>{$('#n-'+id).value=''});save();$('#tmsg').textContent='Names cleared.'};
+ const tf=$('#tfill');
+ if(tf)tf.onclick=()=>{const cn=coachNames()||{};for(const id in cn){if(cn[id])names[id]=cn[id]}const n=new Set(Object.values(cn).filter(Boolean)).size;[...LINEUP,'L'].forEach(id=>{$('#n-'+id).value=names[id]||''});store.set('v3-names',names);showZones(1,{ctx:'Rotation 1 · starting lineup'});$('#tmsg').textContent=n?`Filled in ${n} players from the saved starters in Coach mode.`:'Coach mode has no players yet.'};
 }
+function coachNames(){try{return window.RT&&RT.rosterNames?RT.rosterNames(JSON.parse(localStorage.getItem('rallyboard.coach.v1')||'null')):null}catch(e){return null}}
 
 /* nav, boot */
 const P=$('#panel');
-const TABS={learn,defense:defTab,drills,match:matchHome,team};
+const TABS={learn,defense:defTab,drills,match:matchHome,board,team,daily};
 let CUR='learn';
 function go(tab){
- if(!TABS[tab])tab='learn';CUR=tab;
- document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===tab?'page':'false'));
+ if(!TABS[tab])tab='learn';CUR=tab==='daily'?'drills':tab;
+ document.querySelectorAll('nav a[data-tab]').forEach(a=>{a.setAttribute('aria-current',a.dataset.tab===CUR?'page':'false');if(a.dataset.tab===CUR&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'nearest'})});
  TABS[tab]();
 }
+/* a coach's link: #join=TEAM-CODE&S1=Mia&OH1=Ella... */
+function joinFromHash(){
+ const h=location.hash.slice(1);if(!/^join=/.test(h))return false;
+ const p=new URLSearchParams(h),t=cleanTeam(p.get('join'));let n=0;
+ ['S1','S2','S','OPP','OH1','OH2','MB1','MB2','L'].forEach(id=>{const v=String(p.get(id)||'').replace(/[<>"]/g,'').trim().slice(0,12);if(v){names[id]=v;n++}});
+ if(n)store.set('v3-names',names);
+ if(t.length>=2){me.team=t;store.set('v3-me',me)}
+ history.replaceState(null,'',location.pathname+location.search+'#board');
+ setTimeout(()=>toastMsg(t.length>=2?`You joined team ${t}.${n?' Your coach added the lineup names.':''}`:n?'Your coach added the lineup names.':''),300);
+ return true;
+}
+window.addEventListener('online',()=>flush());
+/* install as an app */
+let instEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const inst=$('#inst');
+function showInst(){if(!standalone()&&!store.get('v3-noinst',false))inst.hidden=false}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;showInst()});
+window.addEventListener('appinstalled',()=>{inst.hidden=true;toastMsg('Installed. Look for Rotations on your home screen.')});
+if(iOS)showInst();
+$('#instgo').onclick=async()=>{
+ if(instEvt){instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;inst.hidden=true;return}
+ $('#instt').textContent=iOS?'In Safari, tap the Share button, then Add to Home Screen.':'Open your browser menu and choose Install app or Add to Home Screen.';
+ $('#instgo').hidden=true;$('#instno').textContent='Got it';
+};
+$('#instno').onclick=()=>{inst.hidden=true;store.set('v3-noinst',true)};
 document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&location.hash==='#'+a.dataset.tab){e.preventDefault();go(a.dataset.tab)}});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const snd=$('#snd');
@@ -1381,7 +1693,9 @@ const SUB={'5-1':'One setter, five hitters.','6-2':'Two setters, and the one in 
 function sysUI(){sysSel.value=SYSK;$('#sub').textContent=`${SUB[SYSK]} Learn where every player stands and why, then prove it in drills and a full set.`}
 sysSel.onchange=()=>{SYSK=sysSel.value;LINEUP=SYS[SYSK].lineup;store.set('v3-sys',SYSK);M=null;L.sel=setter(L.r);DF.sel=null;for(const id in B.tok)B.tok[id].remove();B.tok={};B.pos={};sysUI();go(CUR)};
 L.sel=setter(1);sysUI();
-go(location.hash.slice(1)||'learn');
+try{window.claude?.hot?.snapshot?.(()=>({M:M&&M.on?M:null}))}catch(e){}
+const start=d=>{if(d&&d.M&&d.M.sys===SYSK)M=d.M;joinFromHash();go(location.hash.slice(1)||'learn');flush()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
 </body>
